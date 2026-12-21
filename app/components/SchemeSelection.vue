@@ -3,7 +3,7 @@ import type { DemoParameters, SchemeChoice, Term } from '../types/glossary'
 import { shallowRef, useId } from 'vue'
 import { Icon, NuxtLink } from '#components'
 import { useGlossaryLocale } from '../composables/use-glossary-locale'
-import { categories } from '../lib/glossary'
+import { categories, defaultParameters, parameterProfile } from '../lib/glossary'
 import CollapsePanel from './CollapsePanel.vue'
 import DemoStage from './DemoStage.vue'
 import TermParameters from './TermParameters.vue'
@@ -70,8 +70,12 @@ function changeParameters(parameters: DemoParameters): void {
         <CollapsibleContent force-mount>
           <CollapsePanel :id="`${id}-details`" :open="isOpen">
             <div class="selection-details">
-              <DemoStage :term="term" :parameters="choice.parameters" />
+              <!-- AI modified: direct layout edits use the existing save and manual-text protection path. -->
+              <DemoStage :term="term" :parameters="choice.parameters" @change="changeParameters" />
               <TermParameters :term="term" :parameters="choice.parameters" @change="changeParameters" />
+              <Button v-if="term.category === 'layout'" variant="outline" class="mt-4" @click="changeParameters(defaultParameters(parameterProfile(term)))">
+                {{ text('恢复默认参数') }}
+              </Button>
             </div>
           </CollapsePanel>
         </CollapsibleContent>

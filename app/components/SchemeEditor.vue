@@ -9,6 +9,7 @@ import { releaseLeavingRow, retainLeavingRow } from '../lib/list-motion'
 import { changeOutputLocale, describeScheme, findConflict } from '../lib/schemes'
 import { useLibraryStore } from '../stores/library'
 import CollapsePanel from './CollapsePanel.vue'
+import SchemeRequirements from './SchemeRequirements.vue'
 import SchemeSelection from './SchemeSelection.vue'
 import TemplateReferences from './templates/TemplateReferences.vue'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
@@ -115,9 +116,11 @@ function confirmChoice(): void {
       </p>
     </section>
     <section class="scheme-description">
+      <!-- AI modified: persist explicit page policies through the same protected editing flow. -->
+      <SchemeRequirements :scheme="scheme" :terms="terms" @change="library.editPageRequirements(scheme, $event, terms)" @rules-change="library.editPageRules(scheme, $event, terms)" />
       <div class="section-heading">
         <h2>{{ text('需求描述') }}</h2>
-        <Button variant="ghost" size="sm" :disabled="!scheme.choices.length && !scheme.templateSelections?.length" @click="regenerate">
+        <Button variant="ghost" size="sm" :disabled="!scheme.choices.length && !scheme.templateSelections?.length && !scheme.pageRequirements?.trim()" @click="regenerate">
           <Icon name="lucide:rotate-ccw" />{{ text('重新生成') }}
         </Button>
       </div>
@@ -141,13 +144,13 @@ function confirmChoice(): void {
       <CollapsePanel :open="hasUntranslatedText">
         <Alert class="mixed-language-note" role="status">
           <AlertDescription>
-            {{ text('输出包含未翻译的自定义内容，方案名、作用对象及手写内容会保留原文。') }}
+            {{ text('输出包含未翻译的自定义内容，方案名、作用对象、页面补充要求及手写内容会保留原文。') }}
           </AlertDescription>
         </Alert>
       </CollapsePanel>
       <CollapsePanel :open="scheme.isStale">
         <Alert class="stale-alert mb-4">
-          <AlertTitle>{{ text(scheme.templateSelections?.length ? '选择已变化，描述待更新' : '参数已变化，描述待更新') }}</AlertTitle>
+          <AlertTitle>{{ text('方案已变化，描述待更新') }}</AlertTitle>
           <AlertDescription>{{ text('手写内容已保留。重新生成需要确认替换，也可以继续手动修改。') }}</AlertDescription>
         </Alert>
       </CollapsePanel>
@@ -173,8 +176,8 @@ function confirmChoice(): void {
         </Transition>
       </p>
       <div class="description-help">
-        <strong>{{ text('准备好，可以开始沟通了。') }}</strong>
-        <p>{{ text('将描述粘贴给同事或 AI 工具，作为实现需求的起点。') }}</p>
+        <strong>{{ text('导出前，再核对页面约定') }}</strong>
+        <p>{{ text('检查对象关系、状态切换与窄屏行为是否明确，再复制给同事或 AI。') }}</p>
       </div>
     </section>
   </div>
@@ -186,7 +189,7 @@ function confirmChoice(): void {
       </div>
       <Alert v-if="pendingLocale === 'en' && /[\u3400-\u9fff]/u.test(candidate)" class="mixed-language-note">
         <AlertDescription>
-          {{ text('输出包含未翻译的自定义内容，方案名、作用对象及手写内容会保留原文。') }}
+          {{ text('输出包含未翻译的自定义内容，方案名、作用对象、页面补充要求及手写内容会保留原文。') }}
         </AlertDescription>
       </Alert>
       <AlertDialogFooter>

@@ -46,6 +46,10 @@ it('模板缩略图缺失时不报告离线已就绪，并检查中英文模板�
   expect(wrapper.text()).toContain('离线内容尚未就绪')
   expect(wrapper.text()).not.toContain('离线内容已就绪')
   for (const path of [
+    '/layouts',
+    '/en/layouts',
+    '/layouts/customer-management',
+    '/en/layouts/customer-management',
     '/templates',
     '/en/templates',
     '/templates/customer-management',

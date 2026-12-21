@@ -72,6 +72,7 @@ function add(hasConfirmed = false): void {
 <template>
   <Dialog v-model:open="isOpen" @update:open="conflictTitle = ''; error = ''">
     <DialogTrigger as-child>
+      <!-- AI modified: every term adopts its own rules; complete cases require a separate explicit action. -->
       <Button :disabled="!library.isReady">
         <Icon name="lucide:plus" />{{ text('加入方案') }}
       </Button>

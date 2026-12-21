@@ -12,6 +12,11 @@ export const styleAspectSchema = z.enum([
   'decoration',
   'states',
 ])
+// AI modified: optional regional parameters extend old snapshots without rewriting saved requirements.
+export const layoutParametersSchema = z.object({
+  width: z.number().int().min(180).max(300),
+  collapsed: z.boolean(),
+}).strict()
 const featureSchema = z.object({ aspect: styleAspectSchema, description: templateCopySchema }).strict()
 const sourceSchema = z.object({
   title: z.string().max(200),
@@ -24,6 +29,7 @@ const regionSchema = z.object({
   relatedRegionIds: z.array(z.string()).max(30),
   features: z.array(featureSchema).max(5),
   termSlugs: z.array(z.string()).max(20),
+  parameterProfile: z.literal('sidebar').optional(),
 }).strict()
 export const templateSchema = z.object({
   slug: z.string().min(1),
@@ -51,7 +57,8 @@ export const templateSelectionSchema = z.object({
   title: templateCopySchema,
   pageTitle: templateCopySchema,
   source: sourceSchema,
-  regions: z.array(regionSchema.omit({ relatedRegionIds: true, termSlugs: true }).extend({
+  regions: z.array(regionSchema.omit({ relatedRegionIds: true, termSlugs: true, parameterProfile: true }).extend({
+    parameters: layoutParametersSchema.optional(),
     adjustments: z.string().max(2000),
   }).strict()).min(1).max(30),
   excludedRegions: z.array(templateCopySchema).max(30),

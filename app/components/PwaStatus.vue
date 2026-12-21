@@ -42,6 +42,8 @@ async function verifyCache(): Promise<void> {
       '/favorites',
       '/schemes',
       '/schemes/edit',
+      '/layouts',
+      ...templates.value.map(template => `/layouts/${template.slug}`),
       '/templates',
       ...templates.value.map(template => `/templates/${template.slug}`),
       ...terms.value.map(term => `/terms/${term.slug}`),

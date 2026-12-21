@@ -1,6 +1,12 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 import { templateSchema } from './app/lib/template-schema'
 
+// AI modified: optional bilingual guidance enriches selected entries without changing the rest of the catalog.
+const termGuidanceSchema = z.array(z.object({
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1),
+})).min(1).optional()
+
 // AI modified: content metadata is validated before it can enter the public glossary.
 export default defineContentConfig({
   collections: {
@@ -27,6 +33,7 @@ export default defineContentConfig({
         comparison: z.string(),
         target: z.string(),
         phrase: z.string(),
+        guidance: termGuidanceSchema,
         en: z.object({
           description: z.string(),
           naming: z.string(),
@@ -35,6 +42,7 @@ export default defineContentConfig({
           target: z.string(),
           phrase: z.string(),
           explanation: z.string(),
+          guidance: termGuidanceSchema,
         }),
         sources: z.array(z.object({
           title: z.string(),

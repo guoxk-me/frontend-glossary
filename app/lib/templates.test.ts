@@ -59,6 +59,30 @@ describe('模板视觉需求', () => {
     changing.pages[0]!.regions[0]!.features[0]!.description.en = 'Changed later'
     expect(describeTemplate(selection, 'en')).not.toContain('Changed later')
   })
+  it('结构参数仅随选中的布局特征保存，参数快照独立且受边界校验', () => {
+    const parameters = { width: 260, collapsed: true }
+    const selected: RegionChoice[] = [
+      {
+        regionId: 'sidebar',
+        isSelected: true,
+        aspects: ['layout'],
+        adjustments: '',
+        parameters,
+      },
+    ]
+    const selection = selectTemplateRegions(template, 'customers', selected, 'parameters')
+    parameters.width = 180
+    expect(selection.regions[0]?.parameters).toEqual({ width: 260, collapsed: true })
+    expect(describeTemplate(selection, 'zh')).toContain('260px，桌面端默认收起')
+    expect(templateSelectionSchema.safeParse(selection).success).toBe(true)
+    const invalid = structuredClone(selection)
+    invalid.regions[0]!.parameters!.width = 301
+    expect(templateSelectionSchema.safeParse(invalid).success).toBe(false)
+    selected[0]!.aspects = ['palette']
+    expect(selectTemplateRegions(template, 'customers', selected, 'no-layout').regions[0]?.parameters).toBeUndefined()
+    selected[0]!.isSelected = false
+    expect(selectTemplateRegions(template, 'customers', selected, 'none').regions).toEqual([])
+  })
   it('跨语言、别名和类型筛选保持可解释的关键词匹配', () => {
     expect(searchTemplates([template], 'CUSTOMER sidebar')).toEqual([template])
     expect(searchTemplates([template], '侧栏')).toEqual([template])

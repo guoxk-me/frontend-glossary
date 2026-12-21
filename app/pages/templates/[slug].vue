@@ -1,16 +1,26 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { createError, useRoute } from '#imports'
-import TemplateDetail from '../../components/templates/TemplateDetail.vue'
-import { useTemplates } from '../../composables/use-templates'
+import { computed, onMounted } from 'vue'
+import { NuxtLink } from '#components'
+import { navigateTo, useRoute, useSeoMeta } from '#imports'
+import { useGlossaryLocale } from '../../composables/use-glossary-locale'
 
 const route = useRoute()
-const { templates } = useTemplates()
-const template = computed(() => templates.value.find(template => template.slug === route.params.slug))
-if (!template.value)
-  throw createError({ statusCode: 404, statusMessage: 'Template not found' })
+const { text, localePath } = useGlossaryLocale()
+// AI modified: keep old static links usable, including saved selection queries and anchors.
+const destination = computed(() => ({
+  path: localePath(`/layouts/${route.params.slug}`),
+  query: route.query,
+  hash: route.hash,
+}))
+useSeoMeta({
+  title: () => text('完整案例'),
+  robots: 'noindex, follow',
+})
+onMounted(() => {
+  void navigateTo(destination.value, { replace: true })
+})
 </script>
 
 <template>
-  <TemplateDetail v-if="template" :key="template.slug" :template="template" />
+  <p><NuxtLink :to="destination">{{ text('正在前往案例，点击继续。') }}</NuxtLink></p>
 </template>

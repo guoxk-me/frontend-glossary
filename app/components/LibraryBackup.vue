@@ -11,13 +11,14 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './ui/alert-dialog'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
+import { Input } from './ui/input'
 
 const { text, isEnglish } = useGlossaryLocale()
 
 const library = useLibraryStore()
 const { terms } = useCatalog()
 const { downloadText, message, deliveryCount } = useDelivery()
-const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
+const fileInput = useTemplateRef<InstanceType<typeof Input>>('fileInput')
 const importMessage = shallowRef('')
 const isRecoveryOpen = shallowRef(false)
 async function importFile(event: Event): Promise<void> {
@@ -56,7 +57,8 @@ async function importFile(event: Event): Promise<void> {
         <Button variant="outline" :disabled="!library.isReady || !!library.restoreError" @click="fileInput?.click()">
           <Icon name="lucide:upload" />{{ text('导入 JSON') }}
         </Button>
-        <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" :aria-label="text('导入方案备份')" @change="importFile">
+        <!-- AI modified: the shared Input exposes the file picker without changing import validation. -->
+        <Input ref="fileInput" type="file" accept=".json,application/json" class="hidden" :aria-label="text('导入方案备份')" @change="importFile" />
       </div>
       <p role="status" class="delivery-status">
         <Transition name="feedback">

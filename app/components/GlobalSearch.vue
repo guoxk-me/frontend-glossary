@@ -50,7 +50,7 @@ async function selectResult(index: number): Promise<void> {
 }
 async function selectTemplate(slug: string): Promise<void> {
   isOpen.value = false
-  await navigateTo(localePath(`/templates/${slug}`))
+  await navigateTo(localePath(`/layouts/${slug}`))
 }
 function restoreFocus(event: Event): void {
   // AI modified: keyboard-opened dialogs restore the actual previous focus, not just the header trigger.
@@ -63,7 +63,7 @@ function restoreFocus(event: Event): void {
   <Dialog v-model:open="isOpen">
     <DialogTrigger as-child>
       <Button variant="outline" class="global-search-trigger" :aria-label="text('全局搜索')">
-        <Icon name="lucide:search" /><span>{{ text('搜索词条或模板…') }}</span><Kbd>⌘ K</Kbd>
+        <Icon name="lucide:search" /><span>{{ text('搜索词条或案例…') }}</span><Kbd>⌘ K</Kbd>
       </Button>
     </DialogTrigger>
     <DialogContent class="search-dialog sm:max-w-2xl" @close-auto-focus="restoreFocus">
@@ -72,10 +72,10 @@ function restoreFocus(event: Event): void {
         <DialogDescription>{{ text('输入中英文名、别名或通俗描述。') }}</DialogDescription>
       </DialogHeader>
       <Command :should-filter="false">
-        <CommandInput v-model="query" :aria-label="text('搜索词条')" :placeholder="text('搜索词条或模板…')" />
+        <CommandInput v-model="query" :aria-label="text('搜索词条')" :placeholder="text('搜索词条或案例…')" />
         <CommandList :aria-label="text('全部词条')" class="max-h-[60vh]">
           <CommandEmpty>
-            {{ text('没有找到匹配的词条或模板') }}<Button variant="outline" class="ml-3" @click="query = ''">
+            {{ text('没有找到匹配的词条或布局案例') }}<Button variant="outline" class="ml-3" @click="query = ''">
               {{ text('清空关键词') }}
             </Button>
           </CommandEmpty>
@@ -91,13 +91,13 @@ function restoreFocus(event: Event): void {
               </CommandItem>
             </TransitionGroup>
           </CommandGroup>
-          <!-- AI modified: keep template results separate from individual dictionary concepts. -->
-          <CommandGroup v-if="templateMatches.length" heading="Templates">
+          <!-- AI modified: complete cases supplement term results without becoming a separate Layouts module. -->
+          <CommandGroup v-if="templateMatches.length" :heading="text('完整案例')">
             <CommandItem v-for="template in templateMatches" :key="template.slug" :value="`template:${template.slug}`" @select="selectTemplate(template.slug)">
               <Icon name="lucide:layout-template" />
               <div class="min-w-0 py-2">
                 <strong>{{ isEnglish ? template.english : template.title }}</strong><p class="text-xs text-muted-foreground">
-                  {{ text(template.kind === 'page' ? '页面模板' : '整站模板') }} · {{ template.description[isEnglish ? 'en' : 'zh'] }}
+                  {{ text(template.kind === 'page' ? '单页案例' : '整站案例') }} · {{ template.description[isEnglish ? 'en' : 'zh'] }}
                 </p>
               </div>
             </CommandItem>

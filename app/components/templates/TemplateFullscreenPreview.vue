@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TemplateEntry } from '../../types/template'
+import type { LayoutParameters, TemplateEntry } from '../../types/template'
 import { shallowRef } from 'vue'
 import { Icon } from '#components'
 import { useGlossaryLocale } from '../../composables/use-glossary-locale'
@@ -8,7 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Dia
 import CustomerManagementDemo from './CustomerManagementDemo.vue'
 import TemplatePreview from './TemplatePreview.vue'
 
-defineProps<{ src: string, title: string, demo?: TemplateEntry['pages'][number]['demo'], disabled?: boolean }>()
+defineProps<{ src: string, title: string, demo?: TemplateEntry['pages'][number]['demo'], disabled?: boolean, parameters?: LayoutParameters }>()
 const { text } = useGlossaryLocale()
 const demoSession = shallowRef(0)
 const isOpen = shallowRef(false)
@@ -38,7 +38,7 @@ function changeOpen(open: boolean): void {
             {{ text('可交互演示 · 关闭后恢复初始数据') }}
           </p>
           <DialogDescription class="sr-only">
-            {{ text('原始参考不会随样式调整改变。') }} {{ text('按 Esc 或点击关闭按钮退出，焦点将回到触发按钮。') }}
+            {{ text('明确参数会改变预览；自由文字仅记录为待实现要求。') }} {{ text('按 Esc 或点击关闭按钮退出，焦点将回到触发按钮。') }}
           </DialogDescription>
         </div>
         <div class="fullscreen-actions">
@@ -55,8 +55,8 @@ function changeOpen(open: boolean): void {
           </DialogClose>
         </div>
       </header>
-      <div :key="isOriginalSize ? 'original' : 'fit'" class="fullscreen-canvas" :class="{ 'canvas-original': isOriginalSize, 'canvas-interactive': !!demo }" tabindex="0" :aria-label="text('模板预览区域')">
-        <CustomerManagementDemo v-if="demo === 'customer-management' && isOpen" :key="demoSession" />
+      <div :key="isOriginalSize ? 'original' : 'fit'" class="fullscreen-canvas" :class="{ 'canvas-original': isOriginalSize, 'canvas-interactive': !!demo }" tabindex="0" :aria-label="text('布局预览区域')">
+        <CustomerManagementDemo v-if="demo === 'customer-management' && isOpen" :key="demoSession" :sidebar-width="parameters?.width" :sidebar-collapsed="parameters?.collapsed" />
         <TemplatePreview v-else :src="src" :title="title" :display="isOriginalSize ? 'original' : 'fit'" />
       </div>
     </DialogContent>

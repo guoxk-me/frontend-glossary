@@ -4,8 +4,9 @@ import { computed, shallowRef, watch } from 'vue'
 import { useGlossaryLocale } from '../../composables/use-glossary-locale'
 import { customerOwners, customerStatuses } from '../../lib/customer-preview'
 import { Button } from '../ui/button'
-import { Field, FieldLabel } from '../ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
 
 const props = defineProps<{ mode: 'create' | 'detail' | null, customer?: PreviewCustomer }>()
@@ -47,45 +48,60 @@ function createCustomer(): void {
         <SheetTitle>{{ text(mode === 'create' ? '新增客户' : '客户详情') }}</SheetTitle>
         <SheetDescription>{{ text('演示数据仅在本次预览中有效。') }}</SheetDescription>
       </SheetHeader>
+      <!-- AI modified: form controls and validation use the same library contracts as scheme editing. -->
       <form v-if="mode === 'create'" class="customer-panel-form" @submit.prevent="createCustomer">
-        <Field>
-          <FieldLabel for="preview-customer-name">
-            {{ text('客户名称') }}
-          </FieldLabel><Input id="preview-customer-name" v-model="name" maxlength="80" required />
-        </Field>
-        <Field>
-          <FieldLabel for="preview-customer-contact">
-            {{ text('联系人') }}
-          </FieldLabel><Input id="preview-customer-contact" v-model="contact" maxlength="40" required />
-        </Field>
-        <Field>
-          <FieldLabel for="preview-customer-owner">
-            {{ text('负责人') }}
-          </FieldLabel><select id="preview-customer-owner" v-model="owner">
-            <option v-for="entry in customerOwners" :key="entry.id" :value="entry.id">
-              {{ isEnglish ? entry.english : entry.name }}
-            </option>
-          </select>
-        </Field>
-        <Field>
-          <FieldLabel for="preview-customer-status">
-            {{ text('客户状态') }}
-          </FieldLabel><select id="preview-customer-status" v-model="status">
-            <option v-for="entry in customerStatuses" :key="entry.id" :value="entry.id">
-              {{ text(entry.title) }}
-            </option>
-          </select>
-        </Field>
-        <p v-if="error" role="alert">
-          {{ text(error) }}
-        </p>
-        <div class="customer-panel-actions">
-          <Button type="button" variant="outline" @click="emit('close')">
-            {{ text('取消') }}
-          </Button><Button type="submit">
-            {{ text('添加客户') }}
-          </Button>
-        </div>
+        <FieldGroup>
+          <Field>
+            <FieldLabel for="preview-customer-name">
+              {{ text('客户名称') }}
+            </FieldLabel><Input id="preview-customer-name" v-model="name" maxlength="80" required />
+          </Field>
+          <Field>
+            <FieldLabel for="preview-customer-contact">
+              {{ text('联系人') }}
+            </FieldLabel><Input id="preview-customer-contact" v-model="contact" maxlength="40" required />
+          </Field>
+          <Field>
+            <FieldLabel for="preview-customer-owner">
+              {{ text('负责人') }}
+            </FieldLabel><Select v-model="owner">
+              <SelectTrigger id="preview-customer-owner" class="w-full">
+                <SelectValue />
+              </SelectTrigger><SelectContent class="customer-preview-theme">
+                <SelectGroup>
+                  <SelectItem v-for="entry in customerOwners" :key="entry.id" :value="entry.id">
+                    {{ isEnglish ? entry.english : entry.name }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel for="preview-customer-status">
+              {{ text('客户状态') }}
+            </FieldLabel><Select v-model="status">
+              <SelectTrigger id="preview-customer-status" class="w-full">
+                <SelectValue />
+              </SelectTrigger><SelectContent class="customer-preview-theme">
+                <SelectGroup>
+                  <SelectItem v-for="entry in customerStatuses" :key="entry.id" :value="entry.id">
+                    {{ text(entry.title) }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+          <FieldError v-if="error" role="alert">
+            {{ text(error) }}
+          </FieldError>
+          <div class="customer-panel-actions">
+            <Button type="button" variant="outline" @click="emit('close')">
+              {{ text('取消') }}
+            </Button><Button type="submit">
+              {{ text('添加客户') }}
+            </Button>
+          </div>
+        </FieldGroup>
       </form>
       <div v-else-if="customer" class="customer-panel-form">
         <h3 class="text-xl font-semibold">
@@ -97,11 +113,17 @@ function createCustomer(): void {
         <Field>
           <FieldLabel for="preview-customer-status">
             {{ text('客户状态') }}
-          </FieldLabel><select id="preview-customer-status" v-model="status">
-            <option v-for="entry in customerStatuses" :key="entry.id" :value="entry.id">
-              {{ text(entry.title) }}
-            </option>
-          </select>
+          </FieldLabel><Select v-model="status">
+            <SelectTrigger id="preview-customer-status" class="w-full">
+              <SelectValue />
+            </SelectTrigger><SelectContent class="customer-preview-theme">
+              <SelectGroup>
+                <SelectItem v-for="entry in customerStatuses" :key="entry.id" :value="entry.id">
+                  {{ text(entry.title) }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </Field>
         <Button :disabled="status === customer.status" @click="emit('status', status)">
           {{ text('更新状态') }}
@@ -114,8 +136,7 @@ function createCustomer(): void {
 <style scoped>
 :global(.customer-preview-panel[data-slot="sheet-content"]) { width: min(440px, 100vw); max-width: none; overflow-y: auto; }
 .customer-panel-form { padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 24px; }
-.customer-panel-form select { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; width: 100%; }
-.customer-panel-form :deep(input) { background: #fff; min-height: 42px; }
+.customer-panel-form :deep(input) { min-height: 42px; }
 .customer-panel-actions { display: flex; justify-content: end; gap: 10px; }
 .customer-facts { display: grid; grid-template-columns: 90px 1fr; gap: 18px; font-size: 14px; }.customer-facts dt { color: #64748b; }
 </style>

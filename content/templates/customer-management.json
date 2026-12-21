@@ -11,7 +11,7 @@
   "origin": "original",
   "source": {
     "title": "Frontend Glossary",
-    "url": "/templates/customer-management"
+    "url": "/layouts/customer-management"
   },
   "keywords": [
     "后台",
@@ -49,6 +49,7 @@
           },
           "relatedRegionIds": [],
           "termSlugs": [
+            "sidebar",
             "flat"
           ],
           "features": [
@@ -87,7 +88,8 @@
                 "en": "Keep the visible active navigation state; no transition motion is confirmed."
               }
             }
-          ]
+          ],
+          "parameterProfile": "sidebar"
         },
         {
           "id": "toolbar",

@@ -5,6 +5,8 @@ import { NuxtLink } from '#components'
 import { useCatalog } from '../../composables/use-catalog'
 import { useGlossaryLocale } from '../../composables/use-glossary-locale'
 import { styleAspects } from '../../lib/templates'
+import { Button } from '../ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
 import { Field, FieldGroup, FieldLabel } from '../ui/field'
 import { Switch } from '../ui/switch'
 import { Textarea } from '../ui/textarea'
@@ -36,30 +38,36 @@ function changeAspect(aspect: StyleAspect, isSelected: boolean): void {
     <FieldGroup>
       <Field>
         <FieldLabel :for="`adjustments-${region.id}`">
-          {{ text('我的调整要求') }}
+          {{ text('我的调整要求（仅记录，未应用到预览）') }}
         </FieldLabel>
         <Textarea :id="`adjustments-${region.id}`" :model-value="choice.adjustments" maxlength="2000" :placeholder="text('例如：强调色改为深绿色，保留细边框，减少阴影。')" @update:model-value="emit('change', { ...choice, adjustments: String($event) })" />
       </Field>
     </FieldGroup>
-    <details :key="region.id" class="region-details">
-      <summary>{{ text('详细调整') }}</summary>
-      <FieldGroup class="mt-5">
-        <Field v-for="feature in region.features" :key="feature.aspect" orientation="horizontal" class="aspect-row">
-          <div class="aspect-copy">
-            <FieldLabel :for="`aspect-${region.id}-${feature.aspect}`">
-              {{ styleAspects.find(aspect => aspect.id === feature.aspect)?.title[language] }}
-            </FieldLabel>
-            <p :id="`aspect-help-${region.id}-${feature.aspect}`">
-              {{ feature.description[language] }}
-            </p>
-          </div>
-          <Switch :id="`aspect-${region.id}-${feature.aspect}`" :model-value="choice.aspects.includes(feature.aspect)" :aria-describedby="`aspect-help-${region.id}-${feature.aspect}`" @update:model-value="changeAspect(feature.aspect, $event)" />
-        </Field>
-      </FieldGroup>
-      <p class="region-note mt-4">
-        {{ text('取消某项表示不采用原样式；替代要求需要单独填写。') }}
-      </p>
-    </details>
+    <!-- AI modified: share disclosure semantics and keyboard behavior with existing glossary panels. -->
+    <Collapsible :key="region.id" class="region-details">
+      <CollapsibleTrigger as-child>
+        <Button variant="ghost" class="w-full justify-between">
+          {{ text('详细调整') }}
+        </Button>
+      </CollapsibleTrigger><CollapsibleContent>
+        <FieldGroup class="mt-5">
+          <Field v-for="feature in region.features" :key="feature.aspect" orientation="horizontal" class="aspect-row">
+            <div class="aspect-copy">
+              <FieldLabel :for="`aspect-${region.id}-${feature.aspect}`">
+                {{ styleAspects.find(aspect => aspect.id === feature.aspect)?.title[language] }}
+              </FieldLabel>
+              <p :id="`aspect-help-${region.id}-${feature.aspect}`">
+                {{ feature.description[language] }}
+              </p>
+            </div>
+            <Switch :id="`aspect-${region.id}-${feature.aspect}`" :model-value="choice.aspects.includes(feature.aspect)" :aria-describedby="`aspect-help-${region.id}-${feature.aspect}`" @update:model-value="changeAspect(feature.aspect, $event)" />
+          </Field>
+        </FieldGroup>
+        <p class="region-note mt-4">
+          {{ text('取消某项表示不采用原样式；替代要求需要单独填写。') }}
+        </p>
+      </CollapsibleContent>
+    </Collapsible>
     <div v-if="relatedTerms.length" class="region-links">
       <h4>{{ text('关联词条') }}</h4><NuxtLink v-for="term in relatedTerms" :key="term.slug" :to="localePath(`/terms/${term.slug}`)">{{ termTitle(term) }}<small v-if="!isEnglish">{{ term.english }}</small></NuxtLink>
     </div>
@@ -69,7 +77,6 @@ function changeAspect(aspect: StyleAspect, isSelected: boolean): void {
 <style scoped>
 .region-editor { display: flex; flex-direction: column; gap: 20px; }
 .region-editor h3 { font-size: 20px; font-weight: 600; }
-.region-details summary { cursor: pointer; font-size: 14px; }
 .region-editor h4 { font-size: 14px; font-weight: 600; }
 .region-editor header p, .aspect-copy p, .region-note { color: var(--muted-foreground); font-size: 12px; line-height: 1.8; }
 .region-editor header p { margin-top: 8px; }

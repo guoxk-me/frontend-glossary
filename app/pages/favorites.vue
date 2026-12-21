@@ -9,16 +9,16 @@ import { useGlossaryLocale } from '../composables/use-glossary-locale'
 const { text } = useGlossaryLocale()
 const route = useRoute()
 const router = useRouter()
-// AI modified: separate template favorites without changing term favorite identities.
-const favoriteType = computed(() => route.query.view === 'templates'
-  ? 'templates'
+// AI modified: keep case favorites and old query aliases without labeling cases as Layouts.
+const favoriteType = computed(() => ['cases', 'layouts', 'templates'].includes(String(route.query.view))
+  ? 'cases'
   : 'terms')
 function changeFavoriteType(view: unknown): void {
-  if (view === 'templates' || view === 'terms') {
+  if (view === 'cases' || view === 'terms') {
     void router.replace({
       query: {
         ...route.query,
-        view: view === 'templates'
+        view: view === 'cases'
           ? view
           : undefined,
       },
@@ -37,15 +37,15 @@ definePageMeta({ scrollToTop: false })
     <TabsList class="mb-6">
       <TabsTrigger value="terms">
         {{ text('词条') }}
-      </TabsTrigger><TabsTrigger value="templates">
-        Templates
+      </TabsTrigger><TabsTrigger value="cases">
+        {{ text('完整案例') }}
       </TabsTrigger>
     </TabsList>
     <TabsContent value="terms">
       <TermCatalog favorites-only />
     </TabsContent>
-    <TabsContent value="templates">
-      <TemplateCatalog favorites-only />
+    <TabsContent value="cases">
+      <TemplateCatalog />
     </TabsContent>
   </Tabs>
 </template>

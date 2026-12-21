@@ -1,9 +1,9 @@
-import type { LibraryBackup, Scheme, SchemeChoice, Term } from '../types/glossary'
+import type { LibraryBackup, PageRules, Scheme, SchemeChoice, Term } from '../types/glossary'
 import type { TemplateDecision, TemplateSelection } from '../types/template'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import { readBackup, storageKey } from '../lib/backup'
-import { findConflict, refreshDescription, regenerateDescription } from '../lib/schemes'
+import { describeScheme, findConflict, refreshDescription, regenerateDescription } from '../lib/schemes'
 import { templateSelectionSchema } from '../lib/template-schema'
 import { adoptTemplateSelection, describeTemplate, hasTemplateOverlap } from '../lib/templates'
 
@@ -124,10 +124,37 @@ export const useLibraryStore = defineStore('library', () => {
     scheme.updatedAt = new Date().toISOString()
     saveLibrary()
   }
+  // AI modified: page decisions participate in generation while existing handwritten prose stays protected.
+  function editPageRequirements(scheme: Scheme, requirements: string, terms: Term[]): boolean {
+    if (requirements.length > 10000) {
+      saveError.value = '页面补充要求最多 10000 字，现有内容已保留。'
+      return false
+    }
+    const candidate = { ...scheme, pageRequirements: requirements }
+    if (describeScheme(candidate, terms).length > 100000) {
+      saveError.value = '补充后描述超过 100000 字，现有内容已保留。请缩短补充要求。'
+      return false
+    }
+    scheme.pageRequirements = requirements
+    refreshDescription(scheme, terms)
+    saveLibrary()
+    return true
+  }
   function renameScheme(scheme: Scheme, title: string, terms: Term[]): void {
     scheme.title = title.trim() || '未命名方案'
     refreshDescription(scheme, terms)
     saveLibrary()
+  }
+  // AI modified: rules use the same manual-edit protection and storage boundary as page requirements.
+  function editPageRules(scheme: Scheme, rules: PageRules, terms: Term[]): boolean {
+    if (describeScheme({ ...scheme, pageRules: rules }, terms).length > 100000) {
+      saveError.value = '规则生成后描述超过 100000 字，现有内容已保留。'
+      return false
+    }
+    scheme.pageRules = { ...rules }
+    refreshDescription(scheme, terms)
+    saveLibrary()
+    return true
   }
   function regenerate(scheme: Scheme, terms: Term[], hasConfirmed = false): boolean {
     if (!regenerateDescription(scheme, terms, hasConfirmed))
@@ -138,14 +165,14 @@ export const useLibraryStore = defineStore('library', () => {
   // AI modified: append new references without overwriting manual prose; edits mark it stale.
   function adoptTemplate(scheme: Scheme, selection: TemplateSelection, terms: Term[], decision?: TemplateDecision): boolean {
     if (!templateSelectionSchema.safeParse(selection).success) {
-      saveError.value = '模板选择无效或超出备份限制，现有内容已保留。'
+      saveError.value = '布局案例选择无效或超出备份限制，现有内容已保留。'
       return false
     }
     const isEditing = scheme.templateSelections?.some(saved => saved.id === selection.id) ?? false
     if (!isEditing && hasTemplateOverlap(scheme, selection) && !decision)
       return false
     if (!isEditing && (scheme.templateSelections?.length ?? 0) >= 100) {
-      saveError.value = '一个方案最多包含 100 个模板参考。'
+      saveError.value = '一个方案最多包含 100 个布局参考。'
       return false
     }
     // AI modified: validate prospective text before mutation so the next reload can still read the backup.
@@ -243,6 +270,8 @@ export const useLibraryStore = defineStore('library', () => {
     addChoice,
     removeChoice,
     editDescription,
+    editPageRequirements,
+    editPageRules,
     renameScheme,
     regenerate,
     exportBackup,

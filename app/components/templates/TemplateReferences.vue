@@ -14,10 +14,10 @@ const library = useLibraryStore()
 
 <template>
   <section v-if="scheme.templateSelections?.length" class="template-references">
-    <h2>{{ text('模板参考') }} · {{ scheme.templateSelections.length }}</h2>
+    <h2>{{ text('布局参考') }} · {{ scheme.templateSelections.length }}</h2>
     <article v-for="selection in scheme.templateSelections" :key="selection.id" class="saved-template">
       <header>
-        <div><h3>{{ selection.title[isEnglish ? 'en' : 'zh'] }}</h3><p>{{ selection.source.title }} · {{ selection.pageTitle[isEnglish ? 'en' : 'zh'] }}</p></div><Button variant="ghost" size="icon" :aria-label="text('移除模板参考')" @click="library.removeTemplate(scheme, selection.id, terms)">
+        <div><h3>{{ selection.title[isEnglish ? 'en' : 'zh'] }}</h3><p>{{ selection.source.title }} · {{ selection.pageTitle[isEnglish ? 'en' : 'zh'] }}</p></div><Button variant="ghost" size="icon" :aria-label="text('移除布局参考')" @click="library.removeTemplate(scheme, selection.id, terms)">
           <Icon name="lucide:trash-2" />
         </Button>
       </header>
@@ -29,7 +29,7 @@ const library = useLibraryStore()
         </li>
       </ul>
       <Button as-child variant="outline" size="sm">
-        <NuxtLink :to="{ path: localePath(`/templates/${selection.templateSlug}`), query: { page: selection.pageId, schemeId: scheme.id, selectionId: selection.id } }"><Icon name="lucide:sliders-horizontal" />{{ text('调整选择') }}</NuxtLink>
+        <NuxtLink :to="{ path: localePath(`/layouts/${selection.templateSlug}`), query: { page: selection.pageId, schemeId: scheme.id, selectionId: selection.id } }"><Icon name="lucide:sliders-horizontal" />{{ text('调整选择') }}</NuxtLink>
       </Button>
     </article>
   </section>

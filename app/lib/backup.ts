@@ -1,5 +1,6 @@
 import type { LibraryBackup, Term } from '../types/glossary'
 import { z } from 'zod'
+import { layoutNumberSettings } from './layout-parameters'
 import { templateSelectionSchema } from './template-schema'
 
 export const storageKey = 'frontend-glossary:library:v1'
@@ -9,9 +10,40 @@ const parametersSchema = z.object({
   easing: z.enum(['ease-out', 'ease-in-out', 'linear']),
   width: z.number().int().min(180).max(300),
   collapsed: z.boolean(),
+  // AI modified: sidebar settings are bounded but remain absent in legacy backups.
+  sidebarPosition: z.enum(['left', 'right']).optional(),
+  sidebarDensity: z.enum(['comfortable', 'compact']).optional(),
+  sidebarCollapseMode: z.enum(['icons', 'hidden', 'hover']).optional(),
+  sidebarHeaderMode: z.enum(['across', 'beside']).optional(),
+  sidebarScrollMode: z.enum(['independent', 'page']).optional(),
+  sidebarGroupMode: z.enum(['multiple', 'single']).optional(),
+  sidebarAnimation: z.boolean().optional(),
+  sidebarDuration: z.number().int().min(80).max(600).optional(),
+  // AI modified: accept old backups unchanged and bound newly saved split proportions.
+  splitRatio: z.number().int().min(30).max(65).optional(),
+  cardMinWidth: z.number().int().min(layoutNumberSettings.cardMinWidth.min).max(layoutNumberSettings.cardMinWidth.max).optional(),
+  columnWidth: z.number().int().min(layoutNumberSettings.columnWidth.min).max(layoutNumberSettings.columnWidth.max).optional(),
+  collectionGap: z.number().int().min(layoutNumberSettings.collectionGap.min).max(layoutNumberSettings.collectionGap.max).optional(),
+  navHeight: z.number().int().min(layoutNumberSettings.navHeight.min).max(layoutNumberSettings.navHeight.max).optional(),
+  contentMaxWidth: z.number().int().min(layoutNumberSettings.contentMaxWidth.min).max(layoutNumberSettings.contentMaxWidth.max).optional(),
+  masterRatio: z.number().int().min(layoutNumberSettings.masterRatio.min).max(layoutNumberSettings.masterRatio.max).optional(),
+  tableHeight: z.number().int().min(layoutNumberSettings.tableHeight.min).max(layoutNumberSettings.tableHeight.max).optional(),
+  stickyOffset: z.number().int().min(layoutNumberSettings.stickyOffset.min).max(layoutNumberSettings.stickyOffset.max).optional(),
+  leftRailWidth: z.number().int().min(layoutNumberSettings.leftRailWidth.min).max(layoutNumberSettings.leftRailWidth.max).optional(),
+  rightRailWidth: z.number().int().min(layoutNumberSettings.rightRailWidth.min).max(layoutNumberSettings.rightRailWidth.max).optional(),
+  contentWidthMode: z.enum(['fluid', 'contained']).optional(),
+  navSticky: z.boolean().optional(),
+  masterPosition: z.enum(['left', 'right']).optional(),
 }).strict()
 // AI modified: old backups have a Chinese draft; migration never regenerates its text.
 const schemeSchema = z.object({
+  // AI modified: absent rules preserve legacy behavior; unknown policies must not enter saved plans.
+  pageRules: z.object({
+    tabActivation: z.literal('manual').optional(),
+    overlayPolicy: z.literal('coordinated').optional(),
+  }).strict().optional(),
+  // AI modified: old backups omit page decisions; new backups preserve the original user text.
+  pageRequirements: z.string().max(10000).optional(),
   outputLocale: z.enum(['zh', 'en']).default('zh'),
   id: z.string().min(1).max(100),
   title: z.string().trim().min(1).max(80),

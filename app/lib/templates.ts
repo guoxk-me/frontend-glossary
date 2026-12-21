@@ -39,7 +39,7 @@ export function searchTemplates(templates: TemplateEntry[], query: string, kind 
 export function selectTemplateRegions(template: TemplateEntry, pageId: string, choices: RegionChoice[], id: string): TemplateSelection {
   const page = template.pages.find(page => page.id === pageId)
   if (!page)
-    throw new Error('模板页面不存在。')
+    throw new Error('布局案例页面不存在。')
   // AI modified: snapshot selected content so later catalog edits cannot silently change saved requirements.
   return {
     id,
@@ -61,6 +61,12 @@ export function selectTemplateRegions(template: TemplateEntry, pageId: string, c
                 description: { ...feature.description },
               })),
               adjustments: choice.adjustments.trim(),
+              // AI modified: structural parameters travel only with the adopted layout feature.
+              ...(region.parameterProfile === 'sidebar' && choice.aspects.includes('layout') && choice.parameters
+                ? {
+                    parameters: { ...choice.parameters },
+                  }
+                : {}),
             },
           ]
         : []
@@ -77,6 +83,13 @@ export function describeTemplate(selection: TemplateSelection, locale: Locale): 
     ...selection.regions.map(region => [
       `### ${region.title[locale]}`,
       region.relation[locale],
+      ...(region.parameters && region.features.some(feature => feature.aspect === 'layout')
+        ? [
+            en
+              ? `- Expanded sidebar width: ${region.parameters.width}px; ${region.parameters.collapsed ? 'collapsed' : 'expanded'} by default on desktop. On narrow screens, open the navigation with the menu button.`
+              : `- 侧栏展开宽度为 ${region.parameters.width}px，桌面端默认${region.parameters.collapsed ? '收起' : '展开'}；窄屏通过菜单按钮打开导航。`,
+          ]
+        : []),
       ...region.features.map(feature => `- ${feature.description[locale]}`),
       ...(region.adjustments
         ? [`${en ? 'Custom adjustments (original text)' : '我的调整要求'}: ${region.adjustments}`]

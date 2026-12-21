@@ -5,6 +5,7 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { Icon } from '#components'
 import { useGlossaryLocale } from '../../composables/use-glossary-locale'
 import { Button } from '../ui/button'
+import { Skeleton } from '../ui/skeleton'
 
 const props = defineProps<{ kind: string, parameters: DemoParameters, compact?: boolean, replay: number }>()
 
@@ -51,10 +52,10 @@ const styles = computed(() => ({
       </div>
     </div>
     <div v-else-if="kind === 'shimmer'" :key="replay" class="skeleton-card">
-      <div class="skeleton-circle shimmer-bar" />
-      <div class="shimmer-bar" />
-      <div class="shimmer-bar short" />
-      <div class="shimmer-bar" />
+      <Skeleton class="animate-none skeleton-circle shimmer-bar" />
+      <Skeleton class="animate-none shimmer-bar" />
+      <Skeleton class="animate-none shimmer-bar short" />
+      <Skeleton class="animate-none shimmer-bar" />
     </div>
     <div v-else-if="kind === 'collapse'" class="collapse-card">
       <Button variant="ghost" class="w-full justify-between" :aria-expanded="expanded" @click="expanded = !expanded">
@@ -69,7 +70,8 @@ const styles = computed(() => ({
       </div>
     </div>
     <div v-else-if="kind === 'flip'" class="flip-scene">
-      <button class="flip-button" :class="{ 'is-flipped': isFlipped }" :aria-pressed="isFlipped" :aria-label="text('翻转卡片')" @click="isFlipped = !isFlipped">
+      <!-- AI modified: preserve the flip transform on a shared accessible Button. -->
+      <Button variant="ghost" class="flip-button h-full w-full p-0" :class="{ 'is-flipped': isFlipped }" :aria-pressed="isFlipped" :aria-label="text('翻转卡片')" @click="isFlipped = !isFlipped">
         <span class="flip-face flip-front">
           <strong>{{ text('项目概览') }}</strong>
           <span>{{ text('点击查看另一面 ↻') }}</span>
@@ -78,7 +80,7 @@ const styles = computed(() => ({
           <strong>{{ text('补充信息') }}</strong>
           <span>{{ text('负责人：设计团队') }}<br>{{ text('进度：86%') }}</span>
         </span>
-      </button>
+      </Button>
     </div>
     <div v-else :key="replay" class="motion-element motion-card" :class="`effect-${kind}`" :tabindex="kind === 'hover-lift' && !compact ? 0 : undefined">
       <div class="motion-icon">

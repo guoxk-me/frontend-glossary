@@ -6,6 +6,7 @@ import CustomerManagementDemo from '../../app/components/templates/CustomerManag
 import TemplateFullscreenPreview from '../../app/components/templates/TemplateFullscreenPreview.vue'
 import { previewCustomers } from '../../app/lib/customer-preview'
 import { useLibraryStore } from '../../app/stores/library'
+import { chooseOption } from '../helpers/controls'
 
 let wrapper: VueWrapper | undefined
 afterEach(() => {
@@ -36,10 +37,10 @@ describe('客户模板可操作预览', () => {
     await click('下一页')
     expect(wrapper.text()).toContain('第 2 / 3 页')
     expect(wrapper.find('tbody').text()).toContain('一木建筑')
-    await wrapper.get('select[aria-label="客户状态"]').setValue('active')
+    await chooseOption('[role="combobox"][aria-label="客户状态"]', '已合作')
     expect(wrapper.text()).toContain('第 1 / 1 页')
     expect(wrapper.findAll('tbody tr')).toHaveLength(4)
-    await wrapper.get('select[aria-label="负责人"]').setValue('lin')
+    await chooseOption('[role="combobox"][aria-label="负责人"]', '林晓')
     expect(wrapper.text()).toContain('没有匹配的客户')
     await click('清除筛选')
     await wrapper.get('input[type="search"]').setValue('Distant')
@@ -58,10 +59,7 @@ describe('客户模板可操作预览', () => {
     expect(wrapper.find('tbody').text()).toContain('交互测试客户')
     expect(wrapper.text()).toContain('共 13 位客户')
     await click('查看客户 交互测试客户')
-    const status = document.querySelector<HTMLSelectElement>('#preview-customer-status')!
-    status.value = 'active'
-    status.dispatchEvent(new Event('change', { bubbles: true }))
-    await flushPromises()
+    await chooseOption('#preview-customer-status', '已合作')
     await click('更新状态')
     expect(wrapper.findAll('tbody tr')[0]!.text()).toContain('已合作')
     await click('活动记录')

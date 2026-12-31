@@ -80,9 +80,8 @@ useEventListener('beforeunload', (event) => {
           </SheetContent>
         </Sheet>
         <NuxtLink :to="localePath('/')" class="brand">
-          <span class="brand-icon">
-            <Icon name="lucide:book-open" :size="17" />
-          </span>
+          <!-- AI modified: share the installed app mark with the header. -->
+          <img class="brand-icon" src="/icon.svg" alt="" width="29" height="29">
           <strong>{{ text('前端词典') }}</strong>
         </NuxtLink>
         <NavigationMenu class="top-navigation" :aria-label="text('主导航')">

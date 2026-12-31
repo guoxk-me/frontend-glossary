@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#18181b"/><path d="M14 18h13l5 4 5-4h13v29H37l-5 3-5-3H14z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M32 23v25" stroke="#fff" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F1B2E" />
+      <stop offset="52%" stop-color="#151320" />
+      <stop offset="100%" stop-color="#0F0E16" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(64 48) rotate(45) scale(185)">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.24" />
+      <stop offset="55%" stop-color="#7C3AED" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="16" y1="16" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE" stop-opacity="0.44" />
+      <stop offset="45%" stop-color="#A78BFA" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.14" />
+    </linearGradient>
+    <linearGradient id="white" x1="128" y1="62" x2="128" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EDE9FE" />
+    </linearGradient>
+    <linearGradient id="accent" x1="120" y1="74" x2="196" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4B5FD" />
+      <stop offset="55%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="252" height="252" rx="58" fill="url(#bg)" />
+  <rect x="2" y="2" width="252" height="252" rx="58" fill="url(#glow)" />
+  <rect x="3.5" y="3.5" width="249" height="249" rx="56.5" stroke="url(#rim)" stroke-width="3" />
+  <!-- A single entry per page leaves the spine and both page edges visible. -->
+  <path d="M52 73Q52 64 61 64H99Q119 64 128 79Q137 64 157 64H195Q204 64 204 73V175Q204 184 195 184H156Q138 184 128 196Q118 184 100 184H61Q52 184 52 175Z" stroke="url(#white)" stroke-width="17" stroke-linejoin="round" />
+  <path d="M128 81V194" stroke="url(#accent)" stroke-width="16" stroke-linecap="round" />
+  <path d="M81 108H99" stroke="url(#white)" stroke-width="16" stroke-linecap="round" />
+  <path d="M157 108H175" stroke="url(#accent)" stroke-width="16" stroke-linecap="round" />
+</svg>
